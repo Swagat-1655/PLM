@@ -82,12 +82,10 @@ const MapComponent = ({ poles = [] }) => {
     });
   };
 
-  // Memoize icons to prevent recreation on every render
-  const icons = useMemo(() => ({
-    clear: createCustomIcon('clear'),
-    warning: createCustomIcon('warning'),
-    fault: createCustomIcon('fault')
-  }), [createCustomIcon]);
+  // Create icons dynamically for each pole to ensure status updates
+  const createIconForPole = (status) => {
+    return createCustomIcon(status);
+  };
 
   // Satellite imagery tile layer URL
   const satelliteUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
@@ -386,9 +384,9 @@ const MapComponent = ({ poles = [] }) => {
           {/* Pole markers */}
           {poleData.map((pole) => (
             <Marker 
-              key={pole.id} 
+              key={`${pole.id}-${pole.status}`} 
               position={[pole.lat, pole.lng]} 
-              icon={icons[pole.status] || icons.clear}
+              icon={createIconForPole(pole.status)}
             >
               <Popup>
                 <div className="text-gray-800 p-2">

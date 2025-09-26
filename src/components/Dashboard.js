@@ -30,35 +30,75 @@ const Dashboard = () => {
       // setPoles(response.data);
       
       // Mock poles data with comprehensive Kerala coverage - 110 poles across all districts
+      // Status is now dynamic based on sensor data conditions
+      const latestReading = sensorData.length > 0 ? sensorData[sensorData.length - 1] : null;
+      
+      // Determine status based on sensor data - only 1-2 poles show fault during line break
+      const getDynamicStatus = (baseStatus, poleId) => {
+        if (!latestReading) return baseStatus;
+        
+        // Check for critical line break condition (high current indicates line break)
+        const hasLineBreak = latestReading.current > 15;
+        const hasVoltageFault = latestReading.voltage < 210 || latestReading.voltage > 245;
+        const hasVibrationFault = latestReading.vibration > 0.8;
+        
+        // Only specific poles show fault during line break (simulate actual line break location)
+        const faultPoles = [3, 16]; // Only Nemom and Kollam City show fault during line break
+        
+        // Critical fault conditions (red markers)
+        if (hasLineBreak || hasVoltageFault || hasVibrationFault) {
+          // Only designated poles show fault (red)
+          if (faultPoles.includes(poleId)) {
+            return 'fault';
+          }
+        }
+        
+        // Warning conditions - only 1-2 poles show yellow for minor issues
+        const hasMinorCurrent = latestReading.current > 12 && latestReading.current <= 15;
+        const hasMinorVoltage = (latestReading.voltage < 220 || latestReading.voltage > 240) && 
+                                (latestReading.voltage >= 210 && latestReading.voltage <= 245);
+        const hasMinorVibration = latestReading.vibration > 0.5 && latestReading.vibration <= 0.8;
+        
+        if (hasMinorCurrent || hasMinorVoltage || hasMinorVibration) {
+          // Only 2 specific poles show warning (yellow) for minor issues
+          const warningPoles = [17, 59]; // Only Paravur and Ernakulam show warning
+          if (warningPoles.includes(poleId)) {
+            return 'warning';
+          }
+        }
+        
+        return 'clear';
+      };
+      
       const mockPoles = [
         // Thiruvananthapuram District (15 poles)
-        { id: 1, lat: 8.5244, lng: 76.9366, status: 'clear', name: 'TVM Central' },
-        { id: 2, lat: 8.3405, lng: 76.8723, status: 'clear', name: 'Neyyattinkara' },
-        { id: 3, lat: 8.4847, lng: 76.9489, status: 'warning', name: 'Nemom' },
-        { id: 4, lat: 8.5066, lng: 76.9572, status: 'clear', name: 'Pettah' },
-        { id: 5, lat: 8.5101, lng: 76.9543, status: 'clear', name: 'Palayam' },
-        { id: 6, lat: 8.4324, lng: 76.9799, status: 'clear', name: 'Vellayani' },
-        { id: 7, lat: 8.6764, lng: 76.8102, status: 'clear', name: 'Attingal' },
-        { id: 8, lat: 8.7389, lng: 76.7164, status: 'clear', name: 'Varkala' },
-        { id: 9, lat: 8.2563, lng: 77.0864, status: 'clear', name: 'Parassala' },
-        { id: 10, lat: 8.1677, lng: 77.0733, status: 'clear', name: 'Kanyakumari Border' },
-        { id: 11, lat: 8.3540, lng: 76.8935, status: 'clear', name: 'Balaramapuram' },
-        { id: 12, lat: 8.3879, lng: 76.9799, status: 'clear', name: 'Vizhinjam' },
-        { id: 13, lat: 8.5661, lng: 76.8832, status: 'clear', name: 'Kazhakoottam' },
-        { id: 14, lat: 8.3616, lng: 77.0643, status: 'clear', name: 'Poovar' },
-        { id: 15, lat: 8.4008, lng: 76.9789, status: 'clear', name: 'Kovalam' },
+        { id: 1, lat: 8.5244, lng: 76.9366, status: getDynamicStatus('clear', 1), name: 'TVM Central' },
+        { id: 2, lat: 8.3405, lng: 76.8723, status: getDynamicStatus('clear', 2), name: 'Neyyattinkara' },
+        { id: 3, lat: 8.4847, lng: 76.9489, status: getDynamicStatus('clear', 3), name: 'Nemom' },
+        { id: 4, lat: 8.5066, lng: 76.9572, status: getDynamicStatus('clear', 4), name: 'Pettah' },
+        { id: 5, lat: 8.5101, lng: 76.9543, status: getDynamicStatus('clear', 5), name: 'Palayam' },
+        { id: 6, lat: 8.4324, lng: 76.9799, status: getDynamicStatus('clear', 6), name: 'Vellayani' },
+        { id: 7, lat: 8.6764, lng: 76.8102, status: getDynamicStatus('clear', 7), name: 'Attingal' },
+        { id: 8, lat: 8.7389, lng: 76.7164, status: getDynamicStatus('clear', 8), name: 'Varkala' },
+        { id: 9, lat: 8.2563, lng: 77.0864, status: getDynamicStatus('clear', 9), name: 'Parassala' },
+        { id: 10, lat: 8.1677, lng: 77.0733, status: getDynamicStatus('clear', 10), name: 'Kanyakumari Border' },
+        { id: 11, lat: 8.3540, lng: 76.8935, status: getDynamicStatus('clear', 11), name: 'Balaramapuram' },
+        { id: 12, lat: 8.3879, lng: 76.9799, status: getDynamicStatus('clear', 12), name: 'Vizhinjam' },
+        { id: 13, lat: 8.5661, lng: 76.8832, status: getDynamicStatus('clear', 13), name: 'Kazhakoottam' },
+        { id: 14, lat: 8.3616, lng: 77.0643, status: getDynamicStatus('clear', 14), name: 'Poovar' },
+        { id: 15, lat: 8.4008, lng: 76.9789, status: getDynamicStatus('clear', 15), name: 'Kovalam' },
         
         // Kollam District (10 poles)
-        { id: 16, lat: 8.8932, lng: 76.6141, status: 'clear', name: 'Kollam City' },
-        { id: 17, lat: 8.9673, lng: 76.6451, status: 'warning', name: 'Paravur' },
-        { id: 18, lat: 8.7794, lng: 76.6892, status: 'clear', name: 'Punalur' },
-        { id: 19, lat: 8.8547, lng: 76.6178, status: 'clear', name: 'Chavara' },
-        { id: 20, lat: 8.9157, lng: 76.6342, status: 'clear', name: 'Anchal' },
-        { id: 21, lat: 8.8863, lng: 76.6217, status: 'clear', name: 'Kottarakkara' },
-        { id: 22, lat: 8.9401, lng: 76.6432, status: 'clear', name: 'Karunagappally' },
-        { id: 23, lat: 8.7531, lng: 76.6894, status: 'clear', name: 'Pathanapuram' },
-        { id: 24, lat: 8.8254, lng: 76.6313, status: 'clear', name: 'Ochira' },
-        { id: 25, lat: 8.9298, lng: 76.6547, status: 'clear', name: 'Sasthamcotta' },
+        { id: 16, lat: 8.8932, lng: 76.6141, status: getDynamicStatus('clear', 16), name: 'Kollam City' },
+        { id: 17, lat: 8.9673, lng: 76.6451, status: getDynamicStatus('clear', 17), name: 'Paravur' },
+        { id: 18, lat: 8.7794, lng: 76.6892, status: getDynamicStatus('clear', 18), name: 'Punalur' },
+        { id: 19, lat: 8.8547, lng: 76.6178, status: getDynamicStatus('clear', 19), name: 'Chavara' },
+        { id: 20, lat: 8.9157, lng: 76.6342, status: getDynamicStatus('clear', 20), name: 'Anchal' },
+        { id: 21, lat: 8.8863, lng: 76.6217, status: getDynamicStatus('clear', 21), name: 'Kottarakkara' },
+        { id: 22, lat: 8.9401, lng: 76.6432, status: getDynamicStatus('clear', 22), name: 'Karunagappally' },
+        { id: 23, lat: 8.7531, lng: 76.6894, status: getDynamicStatus('clear', 23), name: 'Pathanapuram' },
+        { id: 24, lat: 8.8254, lng: 76.6313, status: getDynamicStatus('clear', 24), name: 'Ochira' },
+        { id: 25, lat: 8.9298, lng: 76.6547, status: getDynamicStatus('clear', 25), name: 'Sasthamcotta' },
         
         // Pathanamthitta District (8 poles)
         { id: 26, lat: 9.2648, lng: 76.7873, status: 'clear', name: 'Pathanamthitta' },
